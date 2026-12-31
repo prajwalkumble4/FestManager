@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fest Registration</title>
+    <style>
+        strong { font-weight: 700; }
+
+        body { margin: 0; font-family: 'Proxima Nova', sans-serif; background: linear-gradient(135deg, #0F172A, #1E293B, #0F172A); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 40px 20px; -webkit-user-select: none; -ms-user-select: none; user-select: none; }
+        input, select, textarea, button { -webkit-user-select: auto; -ms-user-select: auto; user-select: auto; }
+        .glass-panel { background: rgba(255, 255, 255, 0.98); padding: 40px; border-radius: 16px; box-shadow: 0 25px 50px rgba(0,0,0,0.4); width: 100%; max-width: 750px; border: 1px solid rgba(255,255,255,0.1); position: relative;}
+        h2 { text-align: center; color: #0F172A; margin-bottom: 10px; font-weight: 700; letter-spacing: -0.5px; }
+        .championship-banner { background: linear-gradient(90deg, #D4AF37, #C5A017); color: #FFF; padding: 12px; border-radius: 8px; text-align: center; font-size: 14px; font-weight: 700; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(212, 175, 55, 0.2); text-transform: uppercase; letter-spacing: 1px;}
+        .theme-banner { display: none; background: #1E293B; color: white; padding: 15px; border-radius: 8px; text-align: center; margin-top: 20px; margin-bottom: 20px; font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-group { margin-bottom: 20px; position: relative; }
+        label { display: block; margin-bottom: 8px; color: #475569; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;}
+        input, select { width: 100%; padding: 12px 14px; border: 2px solid #E2E8F0; border-radius: 8px; box-sizing: border-box; font-size: 15px; font-family: 'Proxima Nova', sans-serif; transition: all 0.3s ease; background: #F8FAFC; color: #0F172A; }
+        input:focus, select:focus { border-color: #4F46E5; outline: none; background: white; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+        select:disabled, input:disabled { background-color: #E2E8F0; cursor: not-allowed; color: #94A3B8; border-color: #E2E8F0;}
+        .input-error { border-color: #DC2626 !important; background-color: #FEF2F2 !important; color: #991B1B !important; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1) !important;}
+
+        .autocomplete-suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #FFF; border: 2px solid #E2E8F0; border-top: none; border-radius: 0 0 8px 8px; z-index: 99; max-height: 200px; overflow-y: auto; display: none; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .suggestion-item { padding: 12px 14px; cursor: pointer; font-size: 14px; font-weight: 700; color: #0F172A; border-bottom: 1px solid #F1F5F9; }
+        .suggestion-item:hover { background-color: #EEF2FF; color: #4F46E5; }
+
+        .btn-save { width: 100%; padding: 14px; background: #4F46E5; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.3s; margin-top: 10px; font-family: 'Proxima Nova', sans-serif;}
+        .btn-save:hover { background: #4338CA; }
+        .btn-submit { width: 100%; padding: 16px; background: #10B981; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s; margin-top: 10px; display: none; font-family: 'Proxima Nova', sans-serif; text-transform: uppercase; letter-spacing: 1px;}
+        .btn-submit:hover { background: #059669; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3); }
+        .btn-home { width: 100%; padding: 14px; background: #1E293B; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.3s; margin-top: 15px; font-family: 'Proxima Nova', sans-serif;}
+        .btn-home:hover { background: #0F172A; }
+
+        .success-msg { background: #ECFDF5; border-left: 5px solid #10B981; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #D1FAE5; }
+        .success-msg h3 { color: #065F46; margin: 0 0 10px 0; text-align: center;}
+        .btn-download { display: block; text-align: center; padding: 12px 24px; background: #10B981; color: white; text-decoration: none; border-radius: 6px; font-weight: 700; margin-top: 15px; }
+        .btn-download:hover { background: #059669; }
+
+        .summary-card { background: white; border: 1px solid #A7F3D0; padding: 15px; border-radius: 8px; margin-top: 15px; font-size: 14px; color: #065F46;}
+        .summary-card h4 { margin: 0 0 10px 0; border-bottom: 1px dashed #A7F3D0; padding-bottom: 5px;}
+        .summary-details span { display: block; margin-bottom: 5px; }
+
+        .error-msg { color: #DC2626; font-size: 13px; font-weight: 700; margin-top: 5px; display: none; padding: 10px; background: #FEF2F2; border-left: 4px solid #DC2626; border-radius: 4px;}
+        .server-error { background: #FEF2F2; color: #991B1B; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 20px; font-weight: 700; border: 1px solid #FEE2E2; }
+        .lock-hint { font-size: 12px; color: #DC2626; position: absolute; right: 0; top: 0; font-weight: 700; }
+
+        #dynamic_participants_container { display: none; background: #F8FAFC; padding: 24px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #E2E8F0; }
+        .participant-row { padding: 16px; background: white; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #E2E8F0; transition: all 0.3s ease;}
+        .participant-row.disabled-row { opacity: 0.6; pointer-events: none; }
+        .participant-header { font-size: 14px; font-weight: 700; color: #0F172A; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;}
+        .req-badge { background: #DC2626; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;}
+        .opt-badge { background: #94A3B8; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;}
+
+        #cart_summary { display: none; background: #F0FDF4; border-left: 5px solid #10B981; padding: 20px; margin-bottom: 24px; border-radius: 8px; border: 1px solid #DCFCE7;}
+        .cart-item { font-size: 14px; color: #065F46; font-weight: 700; margin-bottom: 8px; border-bottom: 1px dashed #A7F3D0; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center;}
+        .btn-edit { background: #EF4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 700; font-family: 'Proxima Nova', sans-serif;}
+        .btn-edit:hover { background: #DC2626; }
+
+        #event_selection_area { display: none; margin-bottom: 20px; }
+        .event-section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #64748B; border-bottom: 1px solid #E2E8F0; padding-bottom: 5px; margin: 20px 0 10px 0; font-weight: 700;}
+        .event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+        .event-card { background: white; border: 1px solid #E2E8F0; padding: 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: #0F172A; transition: all 0.2s; display: flex; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.02);}
+        .event-card:hover { border-color: #94A3B8; transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0,0,0,0.05);}
+        .event-card.active { border-color: #4F46E5; background: #EEF2FF; color: #4F46E5; box-shadow: 0 0 0 1px #4F46E5; }
+
+        .event-brief-panel { display: none; background: #1E293B; color: white; padding: 20px; border-radius: 12px; margin-top: 15px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+        .brief-title { color: #38BDF8; margin: 0 0 10px 0; font-size: 18px; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px;}
+        .brief-limits { font-size: 12px; background: rgba(56, 189, 248, 0.1); color: #38BDF8; padding: 4px 8px; border-radius: 4px; display: inline-block; margin-bottom: 12px; font-weight: 700; border: 1px solid rgba(56, 189, 248, 0.2);}
+        .brief-rules { margin: 0; padding-left: 20px; font-size: 13px; color: #E2E8F0; line-height: 1.6; }
+        .brief-rules li { margin-bottom: 6px; }
+
+        #paymentModalOverlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.9); z-index: 1000; justify-content: center; align-items: center;
+        }
+        .payment-box {
+            background: white; padding: 40px; border-radius: 16px; text-align: center; max-width: 450px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+        .payment-box h3 { color: #0F172A; margin: 0 0 10px 0; font-size: 22px; font-weight: 700; }
+        .payment-box p { color: #475569; font-size: 14px; margin-bottom: 20px; line-height: 1.5;}
+        .qr-placeholder { width: 180px; height: 180px; margin: 0 auto 20px auto; background: #F8FAFC; border: 2px solid #E2E8F0; display: flex; justify-content: center; align-items: center; border-radius: 12px; }
+        .qr-placeholder img { width: 90%; height: 90%; object-fit: contain; }
+        .utr-input { text-align: center; font-size: 18px; letter-spacing: 2px; margin-bottom: 15px;}
+        .sim-btn { background: #10B981; color: white; border: none; padding: 14px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 15px; transition: all 0.2s; width: 100%; font-family: 'Proxima Nova', sans-serif; }
+        .sim-btn:hover { background: #059669; }
+        .sim-btn:disabled { background: #94A3B8; cursor: not-allowed; }
+        .loading-text { display: none; color: #4F46E5; font-weight: 700; margin-top: 15px; font-size: 14px;}
+        .cancel-btn { background: none; border: none; color: #94A3B8; margin-top: 15px; cursor: pointer; font-size: 13px; font-weight: 700; text-decoration: underline;}
+        .cancel-btn:hover { color: #DC2626; }
+
+        #customDialogOverlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.75); z-index: 9999; justify-content: center; align-items: center;
+            backdrop-filter: blur(4px);
+        }
+        .custom-dialog-box {
+            background: white; padding: 30px; border-radius: 12px; text-align: center; max-width: 400px; width: 90%;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5); border: 2px solid #E2E8F0;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .custom-dialog-title { color: #0F172A; margin: 0 0 10px 0; font-size: 20px; font-weight: 700; }
+        .custom-dialog-msg { color: #475569; font-size: 14px; margin-bottom: 25px; line-height: 1.5; }
+        .custom-dialog-actions { display: flex; justify-content: center; gap: 15px; }
+        .btn-dialog-primary { background: #4F46E5; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 700; cursor: pointer; transition: background 0.2s; font-family: 'Proxima Nova', sans-serif;}
+        .btn-dialog-primary:hover { background: #4338CA; }
+        .btn-dialog-danger { background: #DC2626; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 700; cursor: pointer; transition: background 0.2s; font-family: 'Proxima Nova', sans-serif;}
+        .btn-dialog-danger:hover { background: #B91C1C; }
+        .btn-dialog-secondary { background: #E2E8F0; color: #475569; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 700; cursor: pointer; transition: background 0.2s; font-family: 'Proxima Nova', sans-serif;}
+        .btn-dialog-secondary:hover { background: #CBD5E1; color: #0F172A; }
+    </style>
+</head>
+<body>
+
+<div id="customDialogOverlay">
+    <div class="custom-dialog-box">
+        <h3 id="customDialogTitle" class="custom-dialog-title">Title</h3>
+        <p id="customDialogMsg" class="custom-dialog-msg">Message goes here.</p>
+        <div class="custom-dialog-actions">
+            <button type="button" id="customDialogCancelBtn" class="btn-dialog-secondary">Cancel</button>
+            <button type="button" id="customDialogConfirmBtn" class="btn-dialog-primary">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<div id="paymentModalOverlay">
+    <div class="payment-box">
+        <h3>Official Payment Gateway</h3>
+        <p>Scan the code below using any UPI app. Enter the <strong>12-digit UTR</strong> generated by your bank.</p>
+        <div class="qr-placeholder">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=FEST_PAYMENT_DEMO_QR" alt="Static Payment QR">
+        </div>
+        <div class="form-group">
+            <input type="text" id="utr_input" class="strict-number utr-input" placeholder="000000000000" maxlength="12" oninput="checkUTR()">
+        </div>
+        <button type="button" id="verifyBtn" class="sim-btn" onclick="verifyAndSubmit()" disabled>Verify & Submit</button>
+        <div id="paymentLoadingText" class="loading-text">Verifying API Webhook... Please wait.</div>
+        <button type="button" class="cancel-btn" onclick="closeModal()">Cancel Payment</button>
+    </div>
+</div>
+
+<div class="glass-panel">
+    <h2>Master Fest Registration Portal</h2>
+    <div class="championship-banner">Official Inter-Collegiate Enrollment System</div>
+
+    {% if error %}
+    <div class="server-error">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="success-msg">
+        <h3>Registration Submitted Successfully!</h3>
+        <p style="text-align: center;">Confidential Team Alias: <strong style="font-size: 20px; color: #047857;">{{ alias | upper }}</strong></p>
+
+        <div class="summary-card">
+            <h4>Complete Registration Summary</h4>
+            <div class="summary-details">
+                <span><strong>Institution:</strong> {{ records[0].college_name }}</span>
+                <span><strong>Team Leader:</strong> {{ records[0].team_leader }} - {{ records[0].leader_phone }}</span>
+                <span><strong>Payment UTR:</strong> {{ records[0].utr_number }}</span>
+                <hr style="border:1px dashed #A7F3D0; margin: 10px 0;">
+                {% for record in records %}
+                    <div style="margin-bottom: 10px;">
+                        <strong style="color:#0F172A;">Event: {{ record.event_name }}</strong><br>
+                        {% for p in record.participants %}
+                            <div style="padding-left: 10px;"><strong>{{ p.name }}</strong> - {{ p.phone }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <a href="/download_receipt/{{ alias }}" class="btn-download">📥 Download Official PDF Receipt</a>
+        <button class="btn-home" onclick="window.location.href='/'">Return to Home Page</button>
+    </div>
+    {% endif %}
+
+    <div id="cart_summary">
+        <h4 style="margin: 0 0 12px 0; color: #065F46; font-size: 16px;">Saved Events (Ready to Submit)</h4>
+        <div id="cart_items_list"></div>
+    </div>
+
+    <form method="POST" action="/" id="registrationForm" {% if success %}style="display:none;"{% endif %}>
+        <input type="hidden" id="cart_data" name="cart_data">
+        <input type="hidden" id="fest_theme" name="fest_theme">
+        <input type="hidden" id="final_utr" name="utr_number">
+
+        <div id="core_details_section">
+            <div class="form-group">
+                <label>Institution</label>
+                <input type="text" id="college_name" class="strict-text core-input" autocomplete="off" required placeholder="Enter Institution">
+                <div id="college_suggestions" class="autocomplete-suggestions"></div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Team Leader's Name</label>
+                    <input type="text" id="team_leader" class="strict-text core-input" required placeholder="Enter Name">
+                </div>
+                <div class="form-group">
+                    <label>Leader's Contact Number</label>
+                    <input type="text" id="leader_phone" class="strict-number core-input" required placeholder="Enter Contact" maxlength="10">
+                </div>
+            </div>
+
+            <hr style="border: 1px solid #E2E8F0; margin: 24px 0;">
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <span class="lock-hint" id="lock_hint">🔒 Fill top details to unlock</span>
+                    <label>Course Level</label>
+                    <select id="course_level" required onchange="updateCourses()" disabled>
+                        <option value="" disabled selected>-- Select --</option>
+                        <option value="UG">Undergraduate (UG)</option>
+                        <option value="PG">Postgraduate (PG)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Course Name</label>
+                    <select id="course_name" required onchange="updateEvents()" disabled>
+                        <option value="" disabled selected>-- Select Level First --</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div id="theme_display" class="theme-banner"></div>
+
+        <div id="event_selection_area">
+            <label>Select Event to Register</label>
+            <div id="dept_events_title" class="event-section-title">Department Exclusive</div>
+            <div id="dept_events_grid" class="event-grid"></div>
+
+            <div id="open_events_title" class="event-section-title">Open to All (General)</div>
+            <div id="open_events_grid" class="event-grid"></div>
+
+            <div id="event_brief_panel" class="event-brief-panel">
+                <h4 id="brief_title" class="brief-title">Event Name</h4>
+                <div id="brief_limits" class="brief-limits">Limits</div>
+                <ul id="brief_rules" class="brief-rules"></ul>
+            </div>
+        </div>
+
+        <div id="dynamic_participants_container">
+            <h3 style="margin: 0 0 15px 0; color: #0F172A; font-size: 16px;">Participant Details</h3>
+            <div id="participant_fields"></div>
+
+            <div id="validation_error" class="error-msg">Please fill all unlocked fields correctly.</div>
+            <div id="duplicate_error" class="error-msg"></div>
+
+            <button type="button" class="btn-save" onclick="saveEventToCart()">➕ Save Event to Registration</button>
+        </div>
+
+        <button type="button" id="finalSubmitBtn" class="btn-submit" onclick="openPaymentModal()">✅ Submit Final Registration</button>
+    </form>
+</div>
+
+<script>
+    function showCustomAlert(title, message) {
+        return new Promise(resolve => {
+            document.getElementById('customDialogTitle').innerText = title;
+            document.getElementById('customDialogMsg').innerText = message;
+            document.getElementById('customDialogCancelBtn').style.display = 'none';
+
+            const confirmBtn = document.getElementById('customDialogConfirmBtn');
+            confirmBtn.className = 'btn-dialog-primary';
+            confirmBtn.innerText = 'OK';
+
+            document.getElementById('customDialogOverlay').style.display = 'flex';
+
+            confirmBtn.onclick = () => {
+                document.getElementById('customDialogOverlay').style.display = 'none';
+                resolve(true);
+            };
+        });
+    }
+
+    function showCustomConfirm(title, message, isDanger = false) {
+        return new Promise(resolve => {
+            document.getElementById('customDialogTitle').innerText = title;
+            document.getElementById('customDialogMsg').innerText = message;
+            document.getElementById('customDialogCancelBtn').style.display = 'block';
+
+            const confirmBtn = document.getElementById('customDialogConfirmBtn');
+            confirmBtn.className = isDanger ? 'btn-dialog-danger' : 'btn-dialog-primary';
+            confirmBtn.innerText = 'Confirm';
+
+            document.getElementById('customDialogOverlay').style.display = 'flex';
+
+            confirmBtn.onclick = () => {
+                document.getElementById('customDialogOverlay').style.display = 'none';
+                resolve(true);
+            };
+
+            document.getElementById('customDialogCancelBtn').onclick = () => {
+                document.getElementById('customDialogOverlay').style.display = 'none';
+                resolve(false);
+            };
+        });
+    }
+
+    const mangaloreColleges = [
+        "St. Agnes College", "St. Aloysius College", "Sahyadri College of Engineering & Management",
+        "Nitte (Deemed to be University)", "NMAM Institute of Technology", "SDM College of Business Management",
+        "Yenepoya University", "Canara College", "Alva's College", "Srinivas Institute of Technology",
+        "Mangalore University", "St. Joseph Engineering College", "Besant Women's College",
+        "Govinda Dasa College", "Dr. P. Dayananda Pai-P. Satish Pai Government First Grade College",
+        "Karavali College", "Milagres College", "Roshni Nilaya"
+    ];
+
+    const collegeInput = document.getElementById('college_name');
+    const suggestionsBox = document.getElementById('college_suggestions');
+
+    collegeInput.addEventListener('input', function() {
+        let val = this.value;
+        suggestionsBox.innerHTML = '';
+        if (!val) { suggestionsBox.style.display = 'none'; return; }
+
+        let matchCount = 0;
+        mangaloreColleges.forEach(college => {
+            if (college.toLowerCase().includes(val.toLowerCase())) {
+                matchCount++;
+                const item = document.createElement('div');
+                item.className = 'suggestion-item';
+                const regex = new RegExp(`(${val})`, "gi");
+                item.innerHTML = college.replace(regex, "<strong>$1</strong>");
+
+                item.addEventListener('click', function() {
+                    collegeInput.value = college;
+                    suggestionsBox.style.display = 'none';
+                    checkCoreDetails();
+                });
+                suggestionsBox.appendChild(item);
+            }
+        });
+
+        suggestionsBox.style.display = matchCount > 0 ? 'block' : 'none';
+    });
+
+    document.addEventListener('click', function(e) {
+        if (e.target !== collegeInput) suggestionsBox.style.display = 'none';
+    });
+
+    let delegationCart = [];
+    let registeredPhones = new Set();
+    let currentlySelectedEvent = null;
+
+    function hasUnsavedData() {
+        const names = document.querySelectorAll('.part-name');
+        const phones = document.querySelectorAll('.part-phone');
+        if(!names || !phones) return false;
+        for (let i = 0; i < names.length; i++) {
+            if (names[i].value.trim() !== '' || phones[i].value.trim() !== '') return true;
+        }
+        return false;
+    }
+
+    function clearParticipant(idx) {
+        const row = document.getElementById(`part_row_${idx}`);
+        if (row) {
+            row.querySelector('.part-name').value = '';
+            row.querySelector('.part-phone').value = '';
+            row.querySelector('.part-name').classList.remove('input-error');
+            row.querySelector('.part-phone').classList.remove('input-error');
+            checkReq();
+        }
+    }
+
+    document.addEventListener('input', function(e) {
+        document.getElementById('validation_error').style.display = 'none';
+        document.getElementById('duplicate_error').style.display = 'none';
+
+        if(e.target.classList.contains('input-error')) {
+            e.target.classList.remove('input-error');
+        }
+        if(e.target.classList.contains('strict-text') && e.target.id !== 'college_name') {
+            let val = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+            e.target.value = val.replace(/\b\w/g, char => char.toUpperCase());
+        }
+        if(e.target.classList.contains('strict-number')) {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        }
+    });
+
+    document.querySelectorAll('.core-input').forEach(input => {
+        input.addEventListener('input', checkCoreDetails);
+    });
+
+    function checkCoreDetails() {
+        if (document.getElementById('college_name').readOnly) return;
+        const college = document.getElementById('college_name').value.trim();
+        const leader = document.getElementById('team_leader').value.trim();
+        const phone = document.getElementById('leader_phone').value.trim();
+        const isValid = college.length > 2 && leader.length >= 3 && phone.length === 10;
+        const courseLevel = document.getElementById('course_level');
+        const lockHint = document.getElementById('lock_hint');
+
+        if (isValid) {
+            courseLevel.disabled = false;
+            lockHint.innerHTML = "🔓 Unlocked";
+            lockHint.style.color = "#10B981";
+        } else {
+            courseLevel.disabled = true; courseLevel.value = "";
+            document.getElementById('course_name').disabled = true; document.getElementById('course_name').value = "";
+            document.getElementById('event_selection_area').style.display = 'none';
+            document.getElementById('dynamic_participants_container').style.display = 'none';
+            document.getElementById('theme_display').style.display = 'none';
+            lockHint.innerHTML = "🔒 Fill top details to unlock";
+            lockHint.style.color = "#DC2626";
+        }
+    }
+
+    const festData = {
+        "Computer Science": { theme: "Aavirbhav - Shatranj ka khel", courses: ["MCA", "BCA"], events: [
+            { name: "Codevyuham - Coding & Web Design", min: 2, max: 2, rules: ["Round 1: Algorithmic logic test.", "Round 2: Frontend replication.", "Laptops mandatory."] },
+            { name: "Rajniti - IT Manager", min: 1, max: 1, rules: ["Professional attire mandatory.", "Includes a stress interview.", "Participants isolated during prep."] },
+            { name: "Ranabhoomi - Free Fire", min: 4, max: 4, rules: ["Mobile devices only.", "Standard tournament maps apply."] },
+            { name: "Tarkashastra - Tech Quiz", min: 2, max: 2, rules: ["Written preliminary round.", "Finals with buzzer system."] },
+            { name: "Maya - UI/UX Design", min: 1, max: 2, rules: ["Prototyping on Figma.", "Design problem given on the spot.", "Time limit: 2 hours."] }
+        ]},
+        "Commerce": { theme: "Vanijya - The Corporate Clash", courses: ["MCom", "BCom"], events: [
+            { name: "Vyapar - Product Launch", min: 2, max: 2, rules: ["Market a quirky product.", "Focus on target demographics."] },
+            { name: "Lekha - Accounting Quiz", min: 2, max: 2, rules: ["Non-scientific calculators allowed.", "Rapid-fire mental math."] },
+            { name: "Mudra - Mock Stock", min: 1, max: 1, rules: ["Virtual trading platform provided.", "Highest portfolio wins."] },
+            { name: "Nivesh - Business Plan", min: 2, max: 2, rules: ["Bring pitch deck on pendrive.", "Focus on ROI & sustainability."] },
+            { name: "Vipanan - Marketing Mayhem", min: 3, max: 3, rules: ["Mad-ads physical performance.", "Props allowed."] }
+        ]},
+        "Science": { theme: "Vigyan - The Science Symphony", courses: ["MSc", "BSc"], events: [
+            { name: "Avishkar - Science Exhibition", min: 2, max: 2, rules: ["Working models prioritized.", "Hazardous chemicals prohibited."] },
+            { name: "Anveshan - Forensic Investigation", min: 2, max: 3, rules: ["Solve mock crime scene.", "Lab coats provided."] },
+            { name: "Rasayana - Chemistry Wizard", min: 2, max: 2, rules: ["Personal Lab coat mandatory.", "Complex titration and analysis."] },
+            { name: "Bhaotik - Physics Puzzle", min: 2, max: 2, rules: ["Circuit building and mechanics.", "Components provided in sealed kit."] },
+            { name: "Ganak - Math Olympiad", min: 1, max: 1, rules: ["No calculators allowed.", "Pure logic, calculus, theorem application."] }
+        ]},
+        "Arts": { theme: "Kala - The Arts Aesthetic", courses: ["MA", "BA"], events: [
+            { name: "Abhivyakti - Creative Writing", min: 1, max: 1, rules: ["English or Hindi.", "Max 1000 words. Topic on spot.", "No AI tools allowed."] },
+            { name: "Natya - Skit / Drama", min: 6, max: 10, rules: ["Max stage time 10 minutes.", "Props must be cleared by team."] },
+            { name: "Chitra - Face Painting", min: 2, max: 2, rules: ["Bring own skin-safe paints.", "Time limit is strictly 1 hour."] },
+            { name: "Vani - Debate", min: 2, max: 2, rules: ["Parliamentary debate format.", "No personal attacks."] },
+            { name: "Dhwani - Solo Singing", min: 1, max: 1, rules: ["Max time 3 minutes.", "Karaoke tracks on pendrive."] }
+        ]},
+        "Management": { theme: "Prabandhan - The Management Matrix", courses: ["MBA", "BBA"], events: [
+            { name: "Neta - Best Manager", min: 1, max: 1, rules: ["Professional corporate attire mandatory.", "Tests encompass HR, Finance, PR."] },
+            { name: "Nigam - Corporate Strategy", min: 2, max: 4, rules: ["Harvard-style case study.", "1 hour prep, 10-minute presentation."] },
+            { name: "Humania - HR Case Study", min: 2, max: 3, rules: ["Focus on conflict resolution and labor laws.", "Roleplay scenarios."] },
+            { name: "Sankhya - Finance Analyst", min: 1, max: 2, rules: ["Financial modeling.", "Advanced Excel skills recommended."] },
+            { name: "Udyam - Entrepreneurship Pitch", min: 2, max: 4, rules: ["Shark tank style pitching.", "Financial projections mandatory."] }
+        ]}
+    };
+
+    const openEvents = [
+        { name: "Drishti Chakra - Reel Making", min: 2, max: 2, rules: ["Duration: 60 seconds.", "Shot inside campus."] },
+        { name: "Chitra Katha - Photography", min: 1, max: 1, rules: ["DSLR/Mobile allowed.", "Unedited files required."] },
+        { name: "Khoj - Treasure Hunt", min: 5, max: 5, rules: ["Campus-wide.", "Clues encrypted."] },
+        { name: "Chaturanga - Ludo", min: 1, max: 1, rules: ["Standard board rules.", "Strict time limit per move."] },
+        { name: "Aura - The Style Showcase", min: 5, max: 8, rules: ["Theme-based professional fashion walk.", "Decent attire only."] }
+    ];
+
+    function updateCourses() {
+        const level = document.getElementById('course_level').value;
+        const courseSelect = document.getElementById('course_name');
+        courseSelect.innerHTML = '<option value="" disabled selected>-- Select Course --</option>';
+        courseSelect.disabled = false;
+        let options = level === 'UG' ? ["BCA", "BCom", "BSc", "BBA", "BA"] : ["MCA", "MCom", "MSc", "MBA", "MA"];
+        options.forEach(opt => courseSelect.innerHTML += `<option value="${opt}">${opt}</option>`);
+    }
+
+    function updateEvents() {
+        const selectedCourse = document.getElementById('course_name').value;
+        const deptGrid = document.getElementById('dept_events_grid');
+        const openGrid = document.getElementById('open_events_grid');
+        deptGrid.innerHTML = '';
+        openGrid.innerHTML = '';
+        document.getElementById('event_brief_panel').style.display = 'none';
+        document.getElementById('dynamic_participants_container').style.display = 'none';
+        currentlySelectedEvent = null;
+
+        let currentDept = null;
+        for (const [dept, data] of Object.entries(festData)) {
+            if (data.courses.includes(selectedCourse)) { currentDept = data; break; }
+        }
+
+        if (currentDept) {
+            document.getElementById('event_selection_area').style.display = 'block';
+            document.getElementById('theme_display').innerHTML = currentDept.theme;
+            document.getElementById('theme_display').style.display = 'block';
+            document.getElementById('fest_theme').value = currentDept.theme;
+
+            currentDept.events.forEach(evt => {
+                if(!delegationCart.some(c => c.event_name === evt.name)) {
+                    const card = document.createElement('div');
+                    card.className = 'event-card';
+                    card.innerHTML = `📌 ${evt.name}`;
+                    card.onclick = () => selectEvent(evt, card);
+                    deptGrid.appendChild(card);
+                }
+            });
+        }
+
+        openEvents.forEach(evt => {
+            if(!delegationCart.some(c => c.event_name === evt.name)) {
+                const card = document.createElement('div');
+                card.className = 'event-card';
+                card.innerHTML = `🌟 ${evt.name}`;
+                card.onclick = () => selectEvent(evt, card);
+                openGrid.appendChild(card);
+            }
+        });
+    }
+
+    async function selectEvent(evtData, cardElement) {
+        if (currentlySelectedEvent && currentlySelectedEvent.name !== evtData.name && hasUnsavedData()) {
+            const proceed = await showCustomConfirm("Unsaved Data Warning", "You have unsaved data in the current event. Selecting a new event will discard it. Continue?", true);
+            if (!proceed) return;
+        }
+
+        currentlySelectedEvent = evtData;
+        document.querySelectorAll('.event-card').forEach(c => c.classList.remove('active'));
+        cardElement.classList.add('active');
+
+        document.getElementById('brief_title').innerText = evtData.name;
+        document.getElementById('brief_limits').innerText = evtData.min === evtData.max ? `Required: Exactly ${evtData.min} members` : `Limits: Min ${evtData.min} - Max ${evtData.max} members`;
+        const rulesUl = document.getElementById('brief_rules');
+        rulesUl.innerHTML = '';
+        evtData.rules.forEach(rule => rulesUl.innerHTML += `<li>${rule}</li>`);
+        document.getElementById('event_brief_panel').style.display = 'block';
+        generateParticipantFields(evtData);
+    }
+
+    function generateParticipantFields(evtData, prefillData = []) {
+        const fieldsDiv = document.getElementById('participant_fields');
+        document.getElementById('dynamic_participants_container').style.display = 'block';
+        fieldsDiv.innerHTML = '';
+
+        for (let i = 1; i <= evtData.max; i++) {
+            const isRequired = i <= evtData.min;
+            const reqTag = isRequired ? '<span class="req-badge">Required</span>' : '<span class="opt-badge">Optional</span>';
+            const preName = prefillData[i-1] ? prefillData[i-1].name : '';
+            const prePhone = prefillData[i-1] ? prefillData[i-1].phone : '';
+            const disClass = (!isRequired && !prefillData.length) ? 'disabled-row' : '';
+            const disAttr = (!isRequired && !prefillData.length) ? 'disabled' : '';
+
+            fieldsDiv.innerHTML += `
+                <div class="participant-row req-check-row ${disClass}" id="part_row_${i}">
+                    <div class="participant-header">
+                        <span>Participant ${i}</span>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            ${reqTag}
+                            ${!isRequired ? `<button type="button" style="background:none; border:none; color:#EF4444; font-size:11px; font-weight:700; cursor:pointer; text-decoration:underline; padding:0;" onclick="clearParticipant(${i})">Clear Data</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div><input type="text" class="part-name strict-text part-input" placeholder="Full Name" value="${preName}" ${isRequired ? 'data-required="true"' : ''} ${disAttr} oninput="checkReq()"></div>
+                        <div><input type="text" class="part-phone strict-number part-input" placeholder="Enter Contact" value="${prePhone}" maxlength="10" ${isRequired ? 'data-required="true"' : ''} ${disAttr} oninput="checkReq()"></div>
+                    </div>
+                </div>`;
+        }
+        if (prefillData.length > 0) checkReq();
+    }
+
+    function checkReq() {
+        document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
+        const reqNames = document.querySelectorAll('.part-name[data-required="true"]');
+        const reqPhones = document.querySelectorAll('.part-phone[data-required="true"]');
+        let allFilled = true;
+
+        for (let i = 0; i < reqNames.length; i++) {
+            if (reqNames[i].value.trim().length < 3 || reqPhones[i].value.trim().length !== 10) { allFilled = false; break; }
+        }
+
+        const opts = document.querySelectorAll('.participant-row:not(.req-check-row[data-required="true"]) .part-input');
+        const optRows = document.querySelectorAll('.participant-row');
+
+        if (allFilled) {
+            opts.forEach(input => { if(!input.hasAttribute('data-required')) input.disabled = false; });
+            optRows.forEach(row => row.classList.remove('disabled-row'));
+        } else {
+            opts.forEach(input => {
+                if(!input.hasAttribute('data-required')) { input.disabled = true; input.value = ""; }
+            });
+            optRows.forEach(row => { if(row.querySelector('.part-input:not([data-required="true"])')) row.classList.add('disabled-row'); });
+        }
+    }
+
+    function saveEventToCart() {
+        if (!currentlySelectedEvent) return;
+        let pList = [], isValid = true, isDup = false, dupNums = [];
+        let lPhones = new Set();
+
+        document.querySelectorAll('.part-name').forEach((nInput, i) => {
+            const pInput = document.querySelectorAll('.part-phone')[i];
+            const isReq = nInput.getAttribute('data-required') === 'true';
+
+            if(isReq || nInput.value.trim() !== '' || pInput.value.trim() !== '') {
+                const pN = nInput.value.trim(), pP = pInput.value.trim();
+                if(pN.length < 3) { isValid = false; nInput.classList.add('input-error'); }
+                if(pP.length !== 10) { isValid = false; pInput.classList.add('input-error'); }
+                else if (pP.length === 10) {
+                    if (registeredPhones.has(pP) || lPhones.has(pP)) {
+                        isDup = true; pInput.classList.add('input-error'); dupNums.push(pP);
+                    } else { lPhones.add(pP); pList.push({ name: pN, phone: pP }); }
+                }
+            }
+        });
+
+        if (!isValid) { document.getElementById('validation_error').style.display = 'block'; return; }
+        if (isDup) { document.getElementById('duplicate_error').innerHTML = `Duplicate Detected! Contact ${dupNums.join(', ')} is already in use.`; document.getElementById('duplicate_error').style.display = 'block'; return; }
+
+        pList.forEach(p => registeredPhones.add(p.phone));
+        delegationCart.push({ event_name: currentlySelectedEvent.name, fest_theme: document.getElementById('fest_theme').value, participants: pList, data_ref: currentlySelectedEvent });
+
+        renderCart();
+        ['college_name', 'team_leader', 'leader_phone'].forEach(id => document.getElementById(id).readOnly = true);
+        ['course_level', 'course_name'].forEach(id => document.getElementById(id).disabled = true);
+        updateEvents();
+        document.getElementById('finalSubmitBtn').style.display = 'block';
+    }
+
+    async function removeEvent(eName) {
+        if (currentlySelectedEvent && currentlySelectedEvent.name !== eName && hasUnsavedData()) {
+            const proceed = await showCustomConfirm("Unsaved Data Warning", "You are currently editing an event with unsaved data. Do you want to discard it and edit this one instead?", true);
+            if (!proceed) return;
+        }
+
+        const idx = delegationCart.findIndex(i => i.event_name === eName);
+        if (idx > -1) {
+            delegationCart[idx].participants.forEach(p => registeredPhones.delete(p.phone));
+            const removed = delegationCart.splice(idx, 1)[0];
+            renderCart();
+            updateEvents();
+
+            const cards = document.querySelectorAll('.event-card');
+            let targetCard = null;
+            for(let c of cards) {
+                if(c.innerText.includes(eName)) { targetCard = c; break; }
+            }
+            if (targetCard) {
+                currentlySelectedEvent = removed.data_ref;
+                document.querySelectorAll('.event-card').forEach(c => c.classList.remove('active'));
+                targetCard.classList.add('active');
+
+                document.getElementById('brief_title').innerText = removed.data_ref.name;
+                document.getElementById('brief_limits').innerText = removed.data_ref.min === removed.data_ref.max ? `Required: Exactly ${removed.data_ref.min} members` : `Limits: Min ${removed.data_ref.min} - Max ${removed.data_ref.max} members`;
+                const rulesUl = document.getElementById('brief_rules');
+                rulesUl.innerHTML = '';
+                removed.data_ref.rules.forEach(rule => rulesUl.innerHTML += `<li>${rule}</li>`);
+                document.getElementById('event_brief_panel').style.display = 'block';
+
+                generateParticipantFields(removed.data_ref, removed.participants);
+            }
+        }
+    }
+
+    function renderCart() {
+        const sumDiv = document.getElementById('cart_summary'), listDiv = document.getElementById('cart_items_list');
+        if(delegationCart.length === 0) { sumDiv.style.display = 'none'; document.getElementById('finalSubmitBtn').style.display = 'none'; return; }
+        sumDiv.style.display = 'block'; listDiv.innerHTML = '';
+        delegationCart.forEach(item => {
+            listDiv.innerHTML += `<div class="cart-item"><span>✔️ ${item.event_name} (${item.participants.length} Members)</span><button type="button" class="btn-edit" onclick="removeEvent('${item.event_name}')">Edit / Remove</button></div>`;
+        });
+    }
+
+    async function openPaymentModal() {
+        if(delegationCart.length === 0) {
+            await showCustomAlert("Cart Empty", "Please select, fill, and save at least one event before proceeding to final registration.");
+            return;
+        }
+        const tlPhone = document.getElementById('leader_phone').value.trim();
+        if (!registeredPhones.has(tlPhone)) {
+            await showCustomAlert("Mandatory Rule", "The Team Leader must participate in at least one event. Please add the Team Leader's contact details to an event before continuing.");
+            return;
+        }
+        document.getElementById('paymentModalOverlay').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('paymentModalOverlay').style.display = 'none'; }
+    function checkUTR() { document.getElementById('verifyBtn').disabled = document.getElementById('utr_input').value.length !== 12; }
+
+    function verifyAndSubmit() {
+        document.getElementById('verifyBtn').style.display = 'none';
+        const loading = document.getElementById('paymentLoadingText'); loading.style.display = 'block';
+        document.getElementById('final_utr').value = document.getElementById('utr_input').value;
+        setTimeout(() => {
+            loading.innerText = "✅ Verification Successful! Securing Data..."; loading.style.color = "#10B981";
+            setTimeout(() => {
+                document.getElementById('cart_data').value = JSON.stringify({ college_name: document.getElementById('college_name').value, team_leader: document.getElementById('team_leader').value, leader_phone: document.getElementById('leader_phone').value, course_level: document.getElementById('course_level').value, course_name: document.getElementById('course_name').value, events: delegationCart });
+                ['course_level', 'course_name'].forEach(id => document.getElementById(id).disabled = false);
+                document.getElementById('registrationForm').submit();
+            }, 1000);
+        }, 1500);
+    }
+</script>
+
+</body>
+</html>
